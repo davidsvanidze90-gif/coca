@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coca-Cola: История Империи</title>
+    <style>
+        :root {
+            --bg-black: #050505;
+            --accent-red: #ff0000;
+            --dark-red: #660000;
+            --white: #ffffff;
+            --text-grey: #aaaaaa;
+            --transition: all 0.7s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: none !important; }
+        body { 
+            font-family: 'Inter', 'Arial Black', sans-serif; 
+            background-color: var(--bg-black); 
+            color: var(--white); 
+            overflow: hidden; 
+        }
+
+        /* --- ЭФФЕКТЫ ФОНА --- */
+        .bg-glow {
+            position: fixed;
+            width: 70vw; height: 70vw;
+            background: radial-gradient(circle, var(--dark-red) 0%, transparent 70%);
+            filter: blur(120px);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+            transition: transform 0.2s ease-out;
+        }
+
+        #cursor {
+            position: fixed;
+            width: 12px; height: 12px;
+            background: var(--accent-red);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s ease-out;
+            mix-blend-mode: difference;
+        }
+        #cursor.hover { transform: scale(7); background: var(--white); }
+
+        .presentation { width: 100vw; height: 100vh; position: relative; }
+
+        .slide {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            opacity: 0; visibility: hidden;
+            transition: var(--transition);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 10%;
+            z-index: 1;
+        }
+        .slide.active { opacity: 1; visibility: visible; }
+
+        /* --- ТИПОГРАФИКА И АНИМАЦИИ --- */
+        .anim { opacity: 0; transform: translateY(40px); transition: var(--transition); }
+        .active .anim { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.1s; }
+        .delay-2 { transition-delay: 0.2s; }
+        .delay-3 { transition-delay: 0.3s; }
+
+        h1 { font-size: 6rem; text-transform: uppercase; line-height: 0.9; font-weight: 900; }
+        h2 { font-size: 3.5rem; text-transform: uppercase; margin-bottom: 20px; color: var(--accent-red); }
+        p { font-size: 1.2rem; line-height: 1.6; color: var(--text-grey); max-width: 700px; }
+
+        /* --- SLIDE 1: HERO --- */
+        .hero-grid { display: flex; align-items: center; gap: 80px; z-index: 10; }
+        .hero-title span { color: var(--accent-red); display: block; -webkit-text-stroke: 2px var(--white); color: transparent; }
+        .hero-svg { width: 300px; height: 500px; filter: drop-shadow(0 0 30px var(--dark-red)); }
+
+        /* --- SLIDE 2: MANIFESTO --- */
+        .manifesto-content { text-align: center; z-index: 10; }
+        .manifesto-text { font-size: 2.5rem; font-weight: 700; line-height: 1.2; margin-bottom: 30px; }
+        .manifesto-text span { color: var(--accent-red); }
+
+        /* --- SLIDE 3: TIMELINE (SVG) --- */
+        .timeline-container { width: 100%; z-index: 10; }
+        .timeline-svg { width: 100%; height: 300px; margin-bottom: 40px; }
+        .timeline-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .timeline-item h3 { color: var(--accent-red); font-size: 1.5rem; margin-bottom: 10px; }
+        .timeline-item p { font-size: 1rem; }
+
+        /* --- SLIDE 4: THE SECRET (SVG BOTTLE) --- */
+        .secret-container { display: flex; align-items: center; gap: 100px; z-index: 10; }
+        .bottle-svg { width: 200px; height: 450px; fill: var(--accent-red); filter: drop-shadow(0 0 20px var(--accent-red)); }
+
+        /* --- SLIDE 5: WORLD IMPACT (SVG MAP) --- */
+        .impact-container { width: 100%; text-align: center; z-index: 10; }
+        .map-svg { width: 80%; height: 300px; fill: var(--text-grey); margin: 40px 0; transition: 0.5s; }
+        .impact-stats { display: flex; justify-content: space-around; margin-top: 40px; }
+        .stat-box h4 { font-size: 3rem; color: var(--accent-red); }
+        .stat-box p { color: var(--white); }
+
+        /* --- SLIDE 6: MARKETING --- */
+        .marketing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 40px; z-index: 10; }
+        .market-card { background: #111; padding: 30px; border-left: 5px solid var(--accent-red); transition: 0.3s; }
+        .market-card:hover { background: #1a1a1a; transform: translateX(10px); }
+        .market-card h3 { font-size: 2rem; margin-bottom: 15px; }
+
+        /* --- SLIDE 7: FUTURE --- */
+        .future-container { text-align: left; z-index: 10; }
+        .feature-list { list-style: none; margin-top: 30px; }
+        .feature-list li { font-size: 1.5rem; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; }
+        .feature-list li::before { content: "✓"; color: var(--accent-red); font-weight: bold; }
+
+        /* --- NAVIGATION --- */
+        .nav-bar {
+            position: fixed;
+            bottom: 50px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 40px; z-index: 1000;
+        }
+        .nav-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.2);
+            color: var(--white); width: 60px; height: 60px; border-radius: 50%;
+            cursor: pointer; transition: 0.3s; font-size: 1.2rem;
+        }
+        .nav-btn:hover { background: var(--white); color: var(--bg-black); }
+        .counter { font-family: monospace; letter-spacing: 3px; }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div class="bg-glow" id="glow"></div>
+
+    <div class="presentation">
+        <!-- СЛАЙД 1: ГЕРОЙ -->
+        <div class="slide active">
+            <div class="hero-grid">
+                <div class="hero-title">
+                    <h1 class="anim"><span>COCA</span>COLA<br>ИМПЕРИЯ</h1>
+                    <p class="anim delay-1" style="margin-top:20px">История самого узнаваемого напитка в истории человечества</p>
+                </div>
+                <div class="anim delay-2">
+                    <svg class="hero-svg" viewBox="0 0 100 200">
+                        <path d="M40,20 L60,20 L65,50 L80,80 L80,180 L20,180 L20,80 L35,50 Z" fill="var(--accent-red)"/>
+                        <rect x="30" y="10" width="40" height="10" fill="var(--white)" opacity="0.5"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 2: МАНИФЕСТ -->
+        <div class="slide">
+            <div class="manifesto-content">
+                <h2 class="anim">Больше чем напиток</h2>
+                <p class="manifesto-text anim delay-1">
+                    Coca-Cola — это не просто сахар и вода. Это <span>символ оптимизма</span>, объединяющий поколения и культуры по всему миру.
+                </p>
+                <p class="anim delay-2">От маленькой аптеки в Атланте до бренда, который знают в каждом уголке планеты.</p>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 3: ИСТОРИЯ (Timeline) -->
+        <div class="slide">
+            <div class="timeline-container">
+                <h2 class="anim" style="text-align:center">Путь к величию</h2>
+                <svg class="timeline-svg anim delay-1" viewBox="0 0 1000 100">
+                    <line x1="50" y1="50" x2="950" y2="50" stroke="var(--white)" stroke-width="2" opacity="0.3"/>
+                    <circle cx="100" cy="50" r="8" fill="var(--accent-red)"/>
+                    <circle cx="350" cy="50" r="8" fill="var(--accent-red)"/>
+                    <circle cx="600" cy="50" r="8" fill="var(--accent-red)"/>
+                    <circle cx="850" cy="50" r="8" fill="var(--accent-red)"/>
+                    <text x="80" y="30" fill="white" font-size="14">1886</text>
+                    <text x="330" y="30" fill="white" font-size="14">1915</text>
+                    <text x="580" y="30" fill="white" font-size="14">1940</text>
+                    <text x="830" y="30" fill="white" font-size="14">Сегодня</text>
+                </svg>
+                <div class="timeline-grid">
+                    <div class="timeline-item anim delay-1">
+                        <h3>Рождение</h3>
+                        <p>Джон Пембертон создает сироп в Атланте, который становится популярным благодаря своему вкусу.</p>
+                    </div>
+                    <div class="timeline-item anim delay-2">
+                        <h3>Дизайн</h3>
+                        <p>Появление легендарной контурной бутылки, которую можно узнать даже на ощупь в темноте.</p>
+                    </div>
+                    <div class="timeline-item anim delay-3">
+                        <h3>Мир</h3>
+                        <p>Компания обеспечивает напитками солдат Второй мировой, закрепляя статус «американского символа».</p>
+                    </div>
+                    <div class="timeline-item anim delay-1">
+                        <h3>Эволюция</h3>
+                        <p>Переход к эко-упаковке и расширение линейки (Zero, Diet) для здоровья миллионов.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 4: СЕКРЕТ -->
+        <div class="slide">
+            <div class="secret-container">
+                <div class="anim delay-1">
+                    <svg class="bottle-svg" viewBox="0 0 100 250">
+                        <path d="M40,10 L60,10 L65,40 L85,80 L85,230 L15,230 L15,80 L35,40 Z" />
+                    </svg>
+                </div>
+                <div class="anim delay-2">
+                    <h2>Секретная Формула</h2>
+                    <p>Рецепт Coca-Cola — одна из самых охраняемых тайн в мире. Оригинал хранится в стальном сейфе в Атланте. Именно эта загадочность создала вокруг бренда ореол исключительности.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 5: ВЛИЯНИЕ -->
+        <div class="slide">
+            <div class="impact-container">
+                <h2 class="anim">Глобальное влияние</h2>
+                <svg class="map-svg anim delay-1" viewBox="0 0 800 400">
+                    <!-- Simplified World Map -->
+                    <path d="M150,100 Q200,80 250,120 T350,100 T450,150 T600,120 T750,180 L750,250 L150,250 Z" opacity="0.5"/>
+                    <circle cx="200" cy="150" r="5" fill="var(--accent-red)"/>
+                    <circle cx="400" cy="180" r="5" fill="var(--accent-red)"/>
+                    <circle cx="600" cy="140" r="5" fill="var(--accent-red)"/>
+                    <circle cx="700" cy="200" r="5" fill="var(--accent-red)"/>
+                </svg>
+                <div class="impact-stats anim delay-2">
+                    <div class="stat-box"><h4>200+</h4><p>стран присутствия</p></div>
+                    <div class="stat-box"><h4>1.9 млрд</h4><p>порций в день</p></div>
+                    <div class="stat-box"><h4>94%</h4><p>узнаваемость бренда</p></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 6: МАРКЕТИНГ -->
+        <div class="slide">
+            <div class="marketing-grid">
+                <div class="market-card anim delay-1">
+                    <h3>Санта-Клаус</h3>
+                    <p>Мало кто знает, но современный образ доброго красного Санты был популяризирован именно рекламой Coca-Cola в 1930-х годах.</p>
+                </div>
+                <div class="market-card anim delay-2">
+                    <h3>Эмоции</h3>
+                    <p>Бренд перестал продавать «напиток» и начал продавать «счастье», «дружбу» и «праздник», что сделало его бессмертным.</p>
+                </div>
+                <div class="market-card anim delay-3">
+                    <h3>Слоганы</h3>
+                    <p>От «Open Happiness» до «Taste the Feeling» — каждый слоган становился культурным кодом.</p>
+                </div>
+                <div class="market-card anim delay-1">
+                    <h3>Спорт</h3>
+                    <p>Многолетнее партнерство с Олимпийскими играми и FIFA превратило бренд в часть глобального спорта.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 7: БУДУЩЕЕ -->
+        <div class="slide">
+            <div class="future-container">
+                <h2 class="anim">Взгляд в будущее</h2>
+                <p class="anim delay-1">Мир меняется, и Coca-Cola меняется вместе с ним. Сегодня фокус смещается с прибыли на ответственность.</p>
+                <ul class="feature-list anim delay-2">
+                    <li>Мир без отходов: 100% перерабатываемая упаковка к 2030 году.</li>
+                    <li>Здоровый выбор: Снижение сахара и развитие линейки Zero.</li>
+                    <li>Цифровая трансформация: Персонализация напитков через AI.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- СЛАЙД 8: ФИНАЛ -->
+        <div class="slide">
+            <div style="text-align: center; z-index: 10;">
+                <h1 class="anim"><span>ЛЕГЕНДА</span><br>ПРОДОЛЖАЕТСЯ</h1>
+                <p class="anim delay-2" style="margin: 30px auto; color: var(--white);">Спасибо за внимание</p>
+                <div class="anim delay-3" style="width: 100px; height: 4px; background: var(--accent-red); margin: 0 auto;"></div>
+            </div>
+        </div>
+
+        <div class="nav-bar">
+            <button class="nav-btn" id="prevBtn">&larr;</button>
+            <div class="counter" id="counter">01 / 08</div>
+            <button class="nav-btn" id="nextBtn">&rarr;</button>
+        </div>
+    </div>
+
+    <script>
+        const cursor = document.getElementById('cursor');
+        const glow = document.getElementById('glow');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            const x = (e.clientX - window.innerWidth / 2) * 0.1;
+            const y = (e.clientY - window.innerHeight / 2) * 0.1;
+            glow.style.transform = `translate(${x}px, ${y}px)`;
+        });
+
+        document.addEventListener('mouseover', (e) => {
+            if (e.target.closest('.nav-btn, .market-card, .timeline-item')) {
+                cursor.classList.add('hover');
+            } else {
+                cursor.classList.remove('hover');
+            }
+        });
+
+        const slides = document.querySelectorAll('.slide');
+        const counter = document.getElementById('counter');
+        let currentSlide = 0;
+
+        function showSlide(index) {
+            slides.forEach(s => s.classList.remove('active'));
+            slides[index].classList.add('active');
+            counter.innerText = `0${index + 1} / 0${slides.length}`;
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            currentSlide = (currentSlide + 1) % slides.length;
+            showSlide(currentSlide);
+        });
+
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+            showSlide(currentSlide);
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') document.getElementById('nextBtn').click();
+            if (e.key === 'ArrowLeft') document.getElementById('prevBtn').click();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0ce1a1e8ec5d396',t:'MTc4MTY1Nzg2Ng=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
